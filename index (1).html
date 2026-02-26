@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heloise Wu — UX/Product Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ════════════════════════════════════════ TOKENS */
+:root {
+  --bg:        #FFFFFF;
+  --bg-subtle: #FAFAF9;
+  --bg-beige:  #F5F0E8;
+  --ink:       #111111;
+  --ink-2:     #6B6868;
+  --ink-3:     #B8B5B0;
+  --border:    #EBEBEB;
+  --border-2:  #E0DDD8;
+  --beige:     #E8DFD0;
+  --beige-dark:#C9BBA8;
+  --white:     #FFFFFF;
+  --display:   'Cormorant Garamond', Georgia, serif;
+  --sans:      'Inter', system-ui, sans-serif;
+  --ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spr:  cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--white); color: var(--ink);
+  font-family: var(--sans); font-size: 14px;
+  line-height: 1.65; font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+/* ════════════════════════════════════════ LEFT SIDE NAV */
+.side-nav {
+  position: fixed; left: 20px; top: 50%;
+  transform: translateY(-50%); z-index: 200;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 40px; padding: 12px 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+}
+.nav-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); transition: background 0.18s, color 0.18s; position: relative;
+}
+.nav-icon:hover, .nav-icon.active { background: var(--bg-beige); color: var(--ink); }
+.nav-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nav-icon::after {
+  content: attr(data-tip); position: absolute; left: calc(100% + 12px);
+  background: var(--ink); color: var(--white); font-size: 11px;
+  padding: 4px 10px; border-radius: 5px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.nav-icon:hover::after { opacity: 1; }
+.nav-divider { width: 1px; height: 16px; background: var(--border); margin: 2px 0; }
+
+/* ════════════════════════════════════════ PAGE */
+.page { margin-left: 92px; padding: 0 64px 0 20px; max-width: 1100px; }
+
+/* ════════════════════════════════════════ HERO */
+#hero {
+  padding: 80px 0 72px;
+  border-bottom: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+#hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -80px;
+  width: 560px; height: 400px;
+  background: radial-gradient(ellipse at 70% 30%, rgba(200,190,240,0.22) 0%, rgba(180,210,240,0.18) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-name {
+  font-family: var(--display);
+  font-size: clamp(3rem, 5.5vw, 5rem);
+  font-weight: 300; letter-spacing: -0.02em; line-height: 1.0;
+  margin-bottom: 14px; color: var(--ink);
+  opacity: 0; animation: fadeUp 0.5s var(--ease) 0.08s forwards;
+}
+.hero-tagline {
+  font-size: 14px; font-weight: 300; color: var(--ink-2);
+  line-height: 1.7; margin-bottom: 6px; max-width: 520px;
+  opacity: 0; animation: fadeUp 0.5s var(--ease) 0.15s forwards;
+}
+.hero-prev {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 300; color: var(--ink-2);
+  opacity: 0; animation: fadeUp 0.5s var(--ease) 0.22s forwards;
+}
+.co-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 10px; border-radius: 100px;
+  background: var(--white); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 400; color: var(--ink);
+  transition: background 0.15s;
+}
+.co-pill:hover { background: var(--bg-beige); }
+.co-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 10px; border-radius: 100px;
+  background: var(--white); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 400; color: var(--ink-2);
+}
+.green-dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; flex-shrink: 0; }
+
+/* ════════════════════════════════════════ SECTION HEADER */
+.sec-header { margin-bottom: 40px; padding-top: 80px; }
+.sec-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.sec-title {
+  font-family: var(--display);
+  font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;
+}
+
+/* ════════════════════════════════════════ PROJECT CARDS */
+#work { border-bottom: 1px solid var(--border); padding-bottom: 80px; }
+.projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.pcard {
+  position: relative; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); cursor: pointer;
+  text-decoration: none; color: inherit; background: var(--bg-subtle);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  display: flex; flex-direction: column;
+}
+.pcard:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+
+.pcard-cover {
+  position: relative; width: 100%; aspect-ratio: 16/10;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.pcard-hover-layer {
+  position: absolute; inset: 0;
+  background: rgba(10,10,10,0.72); backdrop-filter: blur(4px);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start;
+  padding: 28px 24px; gap: 10px;
+  opacity: 0; transition: opacity 0.25s var(--ease);
+}
+.pcard:hover .pcard-hover-layer { opacity: 1; }
+.pcard-hover-title {
+  font-family: var(--display); font-size: 1.4rem; font-weight: 400;
+  color: white; letter-spacing: -0.01em; line-height: 1.25;
+}
+.pcard-hover-desc  { font-size: 12.5px; font-weight: 300; color: rgba(255,255,255,0.72); line-height: 1.7; }
+.pcard-hover-tags  { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.pcard-hover-tag   { padding: 3px 10px; font-size: 11px; border-radius: 100px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); }
+.pcard-hover-cta   { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: white; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); padding: 7px 14px; border-radius: 100px; }
+
+.pcard-foot { padding: 14px 18px 16px; display: flex; align-items: center; justify-content: space-between; }
+.pcard-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.pcard-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+.pcard-year { font-size: 12px; color: var(--ink-3); }
+
+.ph-1 { background: linear-gradient(135deg, #E8E4F0 0%, #D4CFF0 60%, #C8D8F0 100%); }
+.ph-2 { background: linear-gradient(135deg, #181830 0%, #16213e 55%, #0f3460 100%); }
+.ph-3 { background: linear-gradient(135deg, #FF8C55 0%, #FFB980 50%, #FFF4E0 100%); }
+.ph-4 { background: linear-gradient(135deg, #1a1a2e 0%, #1e3a5c 60%, #0f2a44 100%); }
+.mock-inner { position: relative; z-index: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.mock-inner.light { width: 52%; height: 60%; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.4); }
+.mock-inner.dark  { width: 52%; height: 60%; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.25); }
+
+/* ════════════════════════════════════════ APPROACH */
+#approach { border-bottom: 1px solid var(--border); padding-bottom: 80px; }
+.approach-shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.approach-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 24px 32px; border: 1px solid var(--border); border-radius: 16px; background: var(--white); transition: background 0.2s var(--ease), transform 0.3s var(--ease-spr); cursor: default; }
+.approach-card:hover { background: var(--bg-beige); transform: translateY(-4px); }
+.approach-shape { width: 88px; height: 88px; margin-bottom: 24px; transition: transform 0.4s var(--ease-spr); }
+.approach-card:hover .approach-shape { transform: scale(1.1) rotate(8deg); }
+.approach-num { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.approach-title {
+  font-family: var(--display); font-size: 1.25rem; font-weight: 400;
+  letter-spacing: -0.01em; line-height: 1.3; margin-bottom: 10px;
+}
+.approach-desc { font-size: 13px; font-weight: 300; color: var(--ink-2); line-height: 1.75; }
+
+/* ════════════════════════════════════════ ABOUT */
+#about { border-bottom: 1px solid var(--border); padding-bottom: 80px; }
+.about-grid { display: grid; grid-template-columns: 200px 1fr; gap: 48px; align-items: start; }
+.about-img { width: 100%; aspect-ratio: 3/4; background: var(--bg-beige); border: 1px solid var(--border-2); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.about-greeting {
+  font-family: var(--display); font-size: 1.85rem; font-weight: 400;
+  letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 14px;
+}
+.about-body { font-size: 14px; font-weight: 300; color: var(--ink-2); line-height: 1.85; margin-bottom: 12px; }
+.about-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--bg-beige); border: 1px solid var(--border-2); border-radius: 100px; font-size: 12px; color: var(--ink-2); }
+.chip-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--beige-dark); }
+
+/* Photo gallery */
+.photo-gallery { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); }
+.gallery-label { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 16px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.gallery-item { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--bg-beige); border: 1px solid var(--border); position: relative; transition: transform 0.3s var(--ease-spr), box-shadow 0.3s var(--ease); cursor: pointer; }
+.gallery-item:hover { transform: scale(1.04) rotate(-1deg); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.gallery-item.tall { grid-row: span 2; aspect-ratio: auto; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-placeholder { width: 100%; height: 100%; min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; flex-direction: column; gap: 8px; }
+.gallery-placeholder svg { width: 20px; height: 20px; opacity: 0.4; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
+/* ════════════════════════════════════════ EXPERIENCE */
+#experience { border-bottom: 1px solid var(--border); padding-bottom: 80px; }
+.exp-list { display: flex; flex-direction: column; gap: 10px; }
+.exp-flip-wrap { perspective: 1000px; }
+.exp-flip { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.55s var(--ease); cursor: pointer; min-height: 80px; }
+.exp-flip.flipped { transform: rotateX(180deg); }
+.exp-front, .exp-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--white); }
+.exp-front { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: center; padding: 18px 20px; }
+.exp-back { transform: rotateX(180deg); display: flex; align-items: center; padding: 20px 28px; gap: 20px; background: var(--bg-beige); }
+.exp-logo { width: 44px; height: 44px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; flex-shrink: 0; }
+.exp-main-co { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 3px; }
+.exp-main-role { font-size: 13px; color: var(--ink-2); }
+.exp-right { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.exp-period { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.exp-type { font-size: 11px; color: var(--ink-3); border: 1px solid var(--border); padding: 2px 10px; border-radius: 100px; white-space: nowrap; }
+.exp-back-logo { width: 52px; height: 52px; border-radius: 50%; background: var(--white); border: 1px solid var(--border-2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--ink-3); flex-shrink: 0; }
+.exp-back-text { flex: 1; }
+.exp-back-company { font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.exp-back-desc { font-size: 13px; font-weight: 300; color: var(--ink-2); line-height: 1.75; }
+.exp-flip-hint { position: absolute; bottom: 12px; right: 16px; font-size: 10px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 4px; }
+.exp-flip-hint svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* ════════════════════════════════════════ FOOTER */
+footer { padding: 64px 0 48px; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+.footer-name { font-family: var(--display); font-size: 1.3rem; font-weight: 400; letter-spacing: -0.02em; margin-bottom: 6px; }
+.footer-tagline { font-size: 12px; color: var(--ink-3); }
+.footer-col-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.footer-links a { font-size: 13px; font-weight: 300; color: var(--ink-2); transition: color 0.15s; }
+.footer-links a:hover { color: var(--ink); }
+.footer-resume { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--beige); color: var(--ink); padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid var(--beige-dark); transition: background 0.2s; }
+.footer-resume:hover { background: var(--beige-dark); }
+.footer-bottom { display: flex; justify-content: space-between; padding-top: 24px; border-top: 1px solid var(--border); }
+.footer-copy { font-size: 11px; color: var(--ink-3); }
+
+/* ════════════════════════════════════════ ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.reveal { opacity:0; transform:translateY(14px); transition:opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ════════════════════════════════════════ RESPONSIVE */
+@media (max-width: 860px) {
+  .side-nav { display: none; }
+  .page { margin-left: 0; padding: 0 20px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .approach-shapes { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- DATA -->
+<script>
+const DATA = {
+  name:     "Heloise Wu",
+  role:     "UX/Product Designer",
+  tagline:  "Designing useful products to spark moments of delight & human connection.",
+  location: "New York, NY",
+  email:    "heloise@example.com",
+  linkedin: "#",
+  resume:   "#",
+
+  previousAt: [
+    { name: "Stripe",  color: "#635BFF" },
+    { name: "Notion",  color: "#000000" },
+    { name: "Frog",    color: "#E8320A" },
+  ],
+
+  projects: [
+    { id: "redesigning-onboarding", company: "Stripe", year: "2024", title: "Redesigning Onboarding for 40% Better Activation", desc: "Reduced friction across a 7-step signup flow through progressive disclosure and a mobile-first redesign that improved activation by 40%.", tags: ["Product Design", "Research", "Mobile"], ph: "ph-1", mockType: "light" },
+    { id: "design-system",          company: "Notion", year: "2023", title: "Building a Design System from the Ground Up",       desc: "Created a unified component library across 6 product teams, reducing design inconsistency by 70% and shipping velocity by 2×.", tags: ["Design Systems", "Figma", "Tokens"], ph: "ph-2", mockType: "dark"  },
+    { id: "data-dashboard",         company: "Health Tech", year: "2023", title: "Simplifying a Complex Clinical Dashboard",     desc: "Transformed a 200-metric analytics view into an actionable summary for clinical staff under time pressure.", tags: ["Data Viz", "Research", "Web App"], ph: "ph-3", mockType: "light" },
+    { id: "consumer-app",           company: "0→1 Product", year: "2022", title: "Transit App for Urban Commuters",              desc: "Led end-to-end design from concept through public beta launch. 4.6★ on the App Store in first 3 months.", tags: ["iOS", "0→1", "Research"], ph: "ph-4", mockType: "dark"  },
+  ],
+
+  approach: [
+    { shape: "diamond",   color: "#E8DFD0", num: "01", title: "Start with the decision",  desc: "Define the core product question before designing. Clarity on what you're solving prevents solving the wrong thing beautifully." },
+    { shape: "starburst", color: "#D4C4E8", num: "02", title: "Think in tradeoffs",        desc: "Balance user behavior, system constraints, and implementation feasibility. Every design decision is a negotiation." },
+    { shape: "cross",     color: "#B8D4E8", num: "03", title: "Validate through signals",  desc: "Ground choices in measurable research and data. Intuition points the direction — evidence confirms the path." },
+  ],
+
+  bio: [
+    "I design digital products that are clear, considered, and built for real people. My work sits at the intersection of systems thinking and visual craft.",
+    "Currently open to full-time roles in product design at companies building things that matter.",
+  ],
+  interests: ["Currently reading: How Design Makes the World", "Side project: type specimen archive", "Based in New York, NY"],
+
+  photos: [
+    { label: "Tokyo, 2024",   tall: false },
+    { label: "Studio light",  tall: true  },
+    { label: "Morning light", tall: false },
+    { label: "Kyoto flowers", tall: false },
+    { label: "Film scan",     tall: false },
+    { label: "Rainy window",  tall: false },
+    { label: "Golden hour",   tall: false },
+  ],
+
+  experience: [
+    { co: "Stripe",      abbr: "STR", role: "Senior Product Designer",  period: "2023 – Present", type: "Full time",  desc: "Led onboarding and identity verification redesign. Improved new user activation by 38% across web and mobile." },
+    { co: "Notion",      abbr: "NTN", role: "Product Designer",         period: "2021 – 2023",    type: "Full time",  desc: "Owned the database and filtering system used by 4M+ users. Launched Table Views 2.0 and the Relations redesign." },
+    { co: "Frog Design", abbr: "FRG", role: "UX Designer",              period: "2020 – 2021",    type: "Full time",  desc: "Client work across healthcare, fintech, and consumer. Shipped 3 products in 12 months." },
+    { co: "Parsons",     abbr: "PRS", role: "B.Des Interaction Design", period: "2018 – 2020",    type: "Education",  desc: "Graduated with distinction. Thesis on ambient information systems in urban environments." },
+  ],
+};
+</script>
+
+<!-- SIDE NAV -->
+<nav class="side-nav">
+  <a class="nav-icon active" href="#hero"       data-section="hero"       data-tip="Home">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  </a>
+  <a class="nav-icon" href="#work"              data-section="work"       data-tip="Work">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+  </a>
+  <a class="nav-icon" href="#approach"          data-section="approach"   data-tip="Approach">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  </a>
+  <a class="nav-icon" href="#about"             data-section="about"      data-tip="About">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </a>
+  <a class="nav-icon" href="#experience"        data-section="experience" data-tip="Experience">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  </a>
+  <div class="nav-divider"></div>
+  <a class="nav-icon" id="li-link"    href="#" target="_blank" data-tip="LinkedIn">
+    <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+  </a>
+  <a class="nav-icon" id="resume-nav" href="#" data-tip="Resume ↓">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+  </a>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <section id="hero">
+    <h1 class="hero-name"    id="hero-name"></h1>
+    <p  class="hero-tagline" id="hero-tagline"></p>
+    <div class="hero-prev"   id="hero-prev"></div>
+  </section>
+
+  <section id="work">
+    <div class="sec-header reveal">
+      <div class="sec-eyebrow">Selected Work</div>
+      <h2 class="sec-title">Case Studies</h2>
+    </div>
+    <div class="projects-grid" id="projects-grid"></div>
+  </section>
+
+  <section id="approach">
+    <div class="sec-header reveal">
+      <div class="sec-eyebrow">Process</div>
+      <h2 class="sec-title">How I Approach Products</h2>
+    </div>
+    <div class="approach-shapes" id="approach-shapes"></div>
+  </section>
+
+  <section id="about">
+    <div class="sec-header reveal">
+      <div class="sec-eyebrow">About</div>
+      <h2 class="sec-title">A bit about me</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-img reveal">Your photo here</div>
+      <div class="reveal" id="about-text"></div>
+    </div>
+    <div class="photo-gallery reveal">
+      <div class="gallery-label">Through my lens</div>
+      <div class="gallery-grid" id="photo-gallery"></div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="sec-header reveal">
+      <div class="sec-eyebrow">Experience</div>
+      <h2 class="sec-title">My Design Journey</h2>
+    </div>
+    <div class="exp-list" id="exp-list"></div>
+  </section>
+
+  <footer>
+    <div class="footer-grid" id="footer-grid"></div>
+    <div class="footer-bottom">
+      <p class="footer-copy" id="footer-copy"></p>
+      <p class="footer-copy">Built with Claude ✦</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- SVG SHAPES -->
+<svg style="display:none">
+  <defs>
+    <symbol id="shape-diamond" viewBox="0 0 88 88">
+      <path d="M44 4 C44 4 54 38 84 44 C54 50 44 84 44 84 C44 84 34 50 4 44 C34 38 44 4 44 4Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="shape-starburst" viewBox="0 0 88 88">
+      <line x1="44" y1="6" x2="44" y2="82" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <line x1="6" y1="44" x2="82" y2="44" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <line x1="17" y1="17" x2="71" y2="71" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <line x1="71" y1="17" x2="17" y2="71" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="44" cy="44" r="8" fill="currentColor"/>
+    </symbol>
+    <symbol id="shape-cross" viewBox="0 0 88 88">
+      <rect x="30" y="6" width="28" height="76" rx="14" fill="currentColor"/>
+      <rect x="6" y="30" width="76" height="28" rx="14" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(function() {
+  const d = DATA;
+  document.getElementById('li-link').href    = d.linkedin;
+  document.getElementById('resume-nav').href = d.resume;
+
+  document.getElementById('hero-name').textContent    = d.name;
+  document.getElementById('hero-tagline').textContent = d.tagline;
+  document.getElementById('hero-prev').innerHTML =
+    `<span>Previously at</span>` +
+    d.previousAt.map(c => `<span class="co-pill"><span class="co-dot" style="background:${c.color}"></span>${c.name}</span>`).join('<span style="color:var(--ink-3)">&</span>') +
+    `<span style="color:var(--ink-3)">·</span><span class="status-badge"><span class="green-dot"></span>Open to work</span>`;
+
+  document.getElementById('projects-grid').innerHTML = d.projects.map(p => `
+    <a class="pcard reveal" href="case-study.html?id=${p.id}">
+      <div class="pcard-cover ${p.ph}">
+        <div class="mock-inner ${p.mockType}">cover image</div>
+        <div class="pcard-hover-layer">
+          <div class="pcard-hover-title">${p.title}</div>
+          <div class="pcard-hover-desc">${p.desc}</div>
+          <div class="pcard-hover-tags">${p.tags.map(t=>`<span class="pcard-hover-tag">${t}</span>`).join('')}</div>
+          <span class="pcard-hover-cta">View case study →</span>
+        </div>
+      </div>
+      <div class="pcard-foot">
+        <div class="pcard-badge"><span class="pcard-badge-dot"></span>${p.company}</div>
+        <div class="pcard-year">${p.year}</div>
+      </div>
+    </a>`).join('');
+
+  const shapeMap = { diamond:'shape-diamond', starburst:'shape-starburst', cross:'shape-cross' };
+  document.getElementById('approach-shapes').innerHTML = d.approach.map(a => `
+    <div class="approach-card reveal">
+      <svg class="approach-shape" style="color:${a.color}" viewBox="0 0 88 88"><use href="#${shapeMap[a.shape]}"/></svg>
+      <div class="approach-num">${a.num}</div>
+      <div class="approach-title">${a.title}</div>
+      <div class="approach-desc">${a.desc}</div>
+    </div>`).join('');
+
+  document.getElementById('about-text').innerHTML = `
+    <h3 class="about-greeting">Hi, I'm ${d.name.split(' ')[0]} :)</h3>
+    ${d.bio.map(b=>`<p class="about-body">${b}</p>`).join('')}
+    <div class="about-chips">${d.interests.map(i=>`<span class="chip"><span class="chip-dot"></span>${i}</span>`).join('')}</div>`;
+
+  const camSvg = `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  document.getElementById('photo-gallery').innerHTML = d.photos.map(p => `
+    <div class="gallery-item${p.tall?' tall':''}">
+      <div class="gallery-placeholder">${camSvg}<span>${p.label}</span></div>
+    </div>`).join('');
+
+  document.getElementById('exp-list').innerHTML = d.experience.map((e,i) => `
+    <div class="exp-flip-wrap reveal" style="transition-delay:${i*0.07}s">
+      <div class="exp-flip" onclick="this.classList.toggle('flipped')">
+        <div class="exp-front">
+          <div class="exp-logo">${e.abbr}</div>
+          <div>
+            <div class="exp-main-co">${e.co}</div>
+            <div class="exp-main-role">💼 ${e.role}</div>
+          </div>
+          <div class="exp-right">
+            <div class="exp-period">${e.period}</div>
+            <div class="exp-type">${e.type}</div>
+          </div>
+          <div class="exp-flip-hint">
+            <svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            flip
+          </div>
+        </div>
+        <div class="exp-back">
+          <div class="exp-back-logo">${e.abbr}</div>
+          <div class="exp-back-text">
+            <div class="exp-back-company">${e.co} · ${e.period}</div>
+            <div class="exp-back-desc">${e.desc}</div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('footer-grid').innerHTML = `
+    <div>
+      <div class="footer-name">${d.name}</div>
+      <div class="footer-tagline">${d.role} · ${d.location}</div>
+    </div>
+    <div>
+      <div class="footer-col-label">Navigation</div>
+      <ul class="footer-links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#approach">Approach</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-label">Get in touch</div>
+      <ul class="footer-links">
+        <li><a href="mailto:${d.email}">${d.email}</a></li>
+        <li><a href="${d.linkedin}" target="_blank">LinkedIn ↗</a></li>
+      </ul>
+      <a href="${d.resume}" class="footer-resume">↓ Download Resume</a>
+    </div>`;
+
+  document.getElementById('footer-copy').textContent = `© ${new Date().getFullYear()} ${d.name}`;
+
+  const obs = new IntersectionObserver(entries =>
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }}),
+    { threshold: 0.06 }
+  );
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  const navLinks = document.querySelectorAll('.nav-icon[data-section]');
+  const secObs = new IntersectionObserver(entries =>
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        navLinks.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.nav-icon[data-section="${e.target.id}"]`);
+        if(a) a.classList.add('active');
+      }
+    }), { threshold: 0.3 }
+  );
+  ['hero','work','approach','about','experience'].forEach(id => {
+    const el = document.getElementById(id); if(el) secObs.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

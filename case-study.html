@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study — Heloise Wu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════ TOKENS */
+:root {
+  --bg:        #F0F0EE;
+  --white:     #FFFFFF;
+  --ink:       #1C1C1C;
+  --ink-2:     #555555;
+  --ink-3:     #999999;
+  --border:    #E2E2E0;
+  --purple:    #6B5CE7;
+  --purple-lt: rgba(107,92,231,0.10);
+  --purple-md: rgba(107,92,231,0.18);
+  --yellow:    #FFE566;
+  --yellow-lt: rgba(255,229,102,0.55);
+  --sans:      'Inter', system-ui, sans-serif;
+  --hand:      'Caveat', cursive;
+  --ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --toc:       240px;
+  --top:       48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 15px;
+  line-height: 1.8; font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+/* ═══════════════════════════ TOP BAR */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  height: var(--top);
+  background: rgba(240,240,238,0.95); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 28px;
+}
+.back-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-2); flex-shrink: 0;
+  transition: background 0.15s;
+}
+.back-btn:hover { background: var(--bg); }
+.back-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.topbar-crumb { font-size: 12px; color: var(--ink-3); }
+
+/* ═══════════════════════════ LAYOUT */
+.layout {
+  display: flex;
+  padding-top: var(--top);
+  min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ═══════════════════════════ TOC */
+.toc {
+  width: var(--toc);
+  flex-shrink: 0;
+  position: sticky;
+  top: var(--top);
+  height: calc(100vh - var(--top));
+  overflow-y: auto;
+  padding: 40px 0 40px 36px;
+  border-right: 1px solid var(--border);
+}
+.toc-back {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--ink-3);
+  margin-bottom: 32px; padding: 0;
+  width: fit-content;
+  transition: color 0.15s;
+}
+.toc-back:hover { color: var(--ink); }
+.toc-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.toc-items { display: flex; flex-direction: column; gap: 0; }
+
+.toc-row {
+  display: flex; align-items: center; gap: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.toc-row:hover { opacity: 0.7; }
+
+.toc-active-bar {
+  width: 22px; height: 2px;
+  background: var(--ink); border-radius: 2px;
+  margin-right: 10px; flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.toc-row.active .toc-active-bar { opacity: 1; }
+
+.toc-num {
+  font-size: 12px; font-weight: 400; color: var(--ink-3);
+  min-width: 22px; transition: color 0.2s;
+}
+.toc-row.active .toc-num { color: var(--ink); font-weight: 500; }
+
+.toc-text {
+  font-size: 13px; font-weight: 300; color: var(--ink-3);
+  margin-left: 10px;
+  transition: color 0.2s, font-weight 0.2s;
+}
+.toc-row.active .toc-text { color: var(--ink); font-weight: 500; }
+
+.toc-sep { height: 1px; background: var(--border); margin: 12px 0; }
+.toc-gotop {
+  font-size: 12px; color: var(--ink-3); padding: 8px 0;
+  display: block; cursor: pointer; transition: color 0.15s;
+}
+.toc-gotop:hover { color: var(--ink); }
+
+/* ═══════════════════════════ MAIN */
+.main {
+  flex: 1;
+  padding: 52px 96px 120px 80px;
+  max-width: 860px;
+}
+
+/* ═══════════════════════════ SECTION */
+.cs-section { margin-bottom: 88px; scroll-margin-top: 72px; }
+
+/* Caveat section num + title — exactly like reference */
+.sec-num {
+  font-family: var(--hand); font-size: 1.15rem;
+  color: var(--purple); display: block; margin-bottom: 2px;
+  font-weight: 400;
+}
+.sec-title {
+  font-family: var(--hand); font-size: 2.1rem;
+  color: var(--purple); font-weight: 500;
+  line-height: 1.15; margin-bottom: 32px;
+}
+
+/* subsection heading — Inter, bold, like "1.1 About AKOOL" */
+.sub-h {
+  font-family: var(--sans); font-size: 1.1rem; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1.3;
+  color: var(--ink); margin-top: 40px; margin-bottom: 12px;
+}
+.sub-h:first-of-type { margin-top: 0; }
+
+/* body copy */
+.body { font-size: 15px; font-weight: 300; color: var(--ink-2); line-height: 1.85; margin-bottom: 16px; }
+.body strong { font-weight: 500; color: var(--ink); }
+
+/* inline highlights */
+.hy { background: var(--yellow); padding: 1px 5px; border-radius: 3px; color: var(--ink); font-weight: 400; }
+.hp { background: var(--purple-md); padding: 1px 5px; border-radius: 3px; color: var(--purple); font-weight: 400; }
+
+/* ═══════════════════════════ STAT CIRCLES */
+.stat-circles {
+  display: flex; gap: 20px; margin: 32px 0; flex-wrap: wrap;
+}
+.stat-circle {
+  flex: 1; min-width: 150px; max-width: 220px;
+  aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--white);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 20px;
+}
+.stat-n {
+  font-family: var(--hand); font-size: 3rem;
+  color: var(--ink); line-height: 1; margin-bottom: 10px;
+}
+.stat-l { font-size: 12px; font-weight: 400; color: var(--ink-3); line-height: 1.5; }
+
+/* ═══════════════════════════ ROLE CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 20px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 18px; border-radius: 100px;
+  background: var(--purple-lt); border: 1px solid var(--purple-md);
+  font-size: 13px; font-weight: 400; color: var(--purple);
+}
+
+/* ═══════════════════════════ PROBLEM CARDS — icon top, title bottom */
+.prob-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin: 24px 0; }
+.prob-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px 22px 22px;
+  display: flex; flex-direction: column;
+  min-height: 220px;
+}
+.prob-icon {
+  width: 52px; height: 52px; margin-bottom: auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.prob-icon svg { width: 36px; height: 36px; fill: none; stroke: var(--ink-3); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.prob-label { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-bottom: 10px; margin-top: 28px; }
+.prob-title { font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+
+/* ═══════════════════════════ TRADEOFF / OUTCOME CARDS */
+.decision-cards { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+.dc {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 24px;
+  display: flex; align-items: flex-start; gap: 18px;
+}
+.dc-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; line-height: 1; }
+.dc-body { flex: 1; }
+.dc-pill {
+  display: inline-flex; padding: 3px 13px;
+  border-radius: 100px; font-size: 11px; font-weight: 500;
+  margin-bottom: 8px;
+}
+.pill-rationale  { background: var(--purple-lt); color: var(--purple); }
+.pill-tradeoff   { background: rgba(255,200,70,0.2); color: #9A6E00; }
+.pill-outcome    { background: var(--purple-lt); color: var(--purple); }
+.dc-text { font-size: 14px; font-weight: 300; color: var(--ink-2); line-height: 1.75; }
+.dc-text strong { color: var(--ink); font-weight: 500; }
+
+/* ═══════════════════════════ IMAGE BLOCKS */
+.img-block { margin: 28px 0; }
+.img-ph {
+  width: 100%; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  overflow: hidden;
+}
+.img-ph img { width: 100%; height: 100%; object-fit: cover; }
+.img-cap { font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 10px; }
+
+/* ═══════════════════════════ BEFORE / AFTER */
+.ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0; }
+.ba-item {}
+.ba-pill {
+  display: inline-block; margin-bottom: 10px;
+  padding: 5px 16px; border-radius: 100px;
+  font-size: 12px; font-weight: 500;
+}
+.ba-pill.before { background: #EAEAEA; color: var(--ink-2); }
+.ba-pill.after  { background: var(--ink); color: #fff; }
+.ba-ph {
+  width: 100%; aspect-ratio: 4/3; border-radius: 10px;
+  background: var(--white); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+}
+
+/* ═══════════════════════════ INTERACTIVE PYRAMID */
+.pyramid-wrap {
+  display: flex; gap: 48px; align-items: flex-start;
+  margin: 32px 0;
+}
+.pyramid-svg-wrap { flex-shrink: 0; }
+.pyramid-detail {
+  flex: 1; padding: 20px 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.pyramid-hint { font-size: 13px; color: var(--ink-3); margin-bottom: 20px; line-height: 1.6; }
+.pyramid-detail-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.pyramid-detail-text { font-size: 14px; font-weight: 300; color: var(--ink-2); line-height: 1.75; }
+
+.pyramid-layer { cursor: pointer; transition: opacity 0.15s; }
+.pyramid-layer:hover { opacity: 0.85; }
+.pyramid-layer.selected .layer-fill { filter: brightness(0.92); }
+
+/* ═══════════════════════════ IMPACT ROW */
+.impact-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin: 28px 0; }
+.impact-cell {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px 20px; text-align: center;
+}
+.impact-n {
+  font-family: var(--hand); font-size: 2.8rem;
+  color: var(--ink); line-height: 1; margin-bottom: 6px;
+}
+.impact-l { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+
+/* ═══════════════════════════ REFLECTION BOX */
+.rbox {
+  background: var(--white); border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  border-radius: 0 10px 10px 0;
+  padding: 18px 22px; margin: 14px 0;
+}
+.rbox p { font-size: 14px; font-weight: 300; color: var(--ink-2); line-height: 1.8; }
+.rbox strong { color: var(--ink); font-weight: 500; }
+
+/* ═══════════════════════════ NEXT PROJECT */
+.next-wrap {
+  margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.next-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.next-title { font-size: 1.1rem; font-weight: 500; letter-spacing: -0.02em; }
+.next-arrow {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-2); flex-shrink: 0; margin-left: 24px;
+  transition: background 0.15s, color 0.15s;
+}
+.next-arrow:hover { background: var(--ink); color: #fff; }
+.next-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ═══════════════════════════ REVEAL */
+.reveal { opacity:0; transform:translateY(10px); transition:opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ═══════════════════════════ RESPONSIVE */
+@media (max-width: 900px) {
+  .layout { flex-direction: column; }
+  .toc { display: none; }
+  .main { padding: 32px 20px 80px; }
+  .prob-grid { grid-template-columns: 1fr; }
+  .ba-grid, .impact-row { grid-template-columns: 1fr; }
+  .pyramid-wrap { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a class="back-btn" href="index.html">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </a>
+  <span class="topbar-crumb">Heloise Wu · Case Study</span>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- ══════ TOC ══════ -->
+  <aside class="toc">
+    <a class="toc-back" href="index.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+
+    <div class="toc-items" id="toc-items">
+      <!-- rendered by JS -->
+    </div>
+
+    <div class="toc-sep"></div>
+    <span class="toc-gotop" onclick="window.scrollTo({top:0,behavior:'smooth'})">Go to Top</span>
+  </aside>
+
+  <!-- ══════ MAIN ══════ -->
+  <main class="main">
+
+    <!-- ── HERO ── -->
+    <div id="hero" style="margin-bottom:72px; scroll-margin-top:72px;" class="reveal">
+      <div style="font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <span style="display:inline-block;width:20px;height:1px;background:var(--ink-3)"></span>
+        Case Study
+      </div>
+      <h1 style="font-size:clamp(1.8rem,3.5vw,2.7rem);font-weight:500;letter-spacing:-0.03em;line-height:1.15;margin-bottom:18px;">
+        Redesigning Onboarding for 40% Better Activation
+      </h1>
+      <p style="font-size:15px;font-weight:300;color:var(--ink-2);line-height:1.8;max-width:580px;margin-bottom:32px;">
+        Stripe's new user onboarding had a 7-step signup flow with a 52% drop-off. I led a full end-to-end redesign that introduced adaptive branching, reduced friction, and raised activation by 40% in 30 days.
+      </p>
+      <!-- meta row -->
+      <div style="display:flex;flex-wrap:wrap;gap:32px;padding-top:24px;border-top:1px solid var(--border);">
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Company</div><div style="font-size:13px">Stripe</div></div>
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Year</div><div style="font-size:13px">2024</div></div>
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">My Role</div><div style="font-size:13px">Senior Product Designer</div></div>
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Team</div><div style="font-size:13px">2 Engineers, 1 PM</div></div>
+        <div><div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Timeline</div><div style="font-size:13px">8 weeks</div></div>
+      </div>
+      <!-- cover -->
+      <div class="img-ph" style="aspect-ratio:16/8;margin-top:32px;border-radius:16px;">Cover image placeholder</div>
+    </div>
+
+    <!-- ════════════════════════════ 01 BACKGROUND -->
+    <section class="cs-section reveal" id="s01">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Background</h2>
+
+      <h3 class="sub-h">1.1 About the Project</h3>
+      <p class="body">
+        Stripe's onboarding flow is the first experience every new business has with the platform. A high drop-off rate in the signup funnel meant significant lost revenue — and a poor first impression of an otherwise best-in-class product.
+      </p>
+
+      <div class="stat-circles">
+        <div class="stat-circle">
+          <div class="stat-n">52%</div>
+          <div class="stat-l">Drop-off at step 3</div>
+        </div>
+        <div class="stat-circle">
+          <div class="stat-n">7</div>
+          <div class="stat-l">Steps in original flow</div>
+        </div>
+        <div class="stat-circle">
+          <div class="stat-n">#3</div>
+          <div class="stat-l">Ranked friction source in user surveys</div>
+        </div>
+      </div>
+
+      <p class="body">
+        The project spanned research, IA redesign, interaction design, and developer handoff — working closely with 2 engineers and 1 PM to ship within an aggressive 8-week window.
+      </p>
+
+      <h3 class="sub-h">1.2 Owning the End-to-End Redesign</h3>
+      <p class="body">I was the <span class="hy">sole designer</span> responsible for this redesign.</p>
+      <p class="body">For the new onboarding, I independently drove:</p>
+
+      <div class="chips">
+        <span class="chip">🔍 UX research</span>
+        <span class="chip">✏️ UI Design</span>
+        <span class="chip">🗺️ IA redesign</span>
+        <span class="chip">🎨 Design system updates</span>
+        <span class="chip">📱 Responsive & mobile design</span>
+        <span class="chip">🤝 Developer handoff and QA</span>
+      </div>
+
+      <p class="body">I collaborated primarily with 2 engineers and 1 PM, and delivered the full redesign in <span class="hy">8 weeks</span>.</p>
+      <p class="body">Here's a quick look at the product before and after the redesign.</p>
+
+      <div class="ba-grid">
+        <div class="ba-item">
+          <span class="ba-pill before">Before</span>
+          <div class="ba-ph">Original 7-step flow</div>
+        </div>
+        <div class="ba-item">
+          <span class="ba-pill after">After</span>
+          <div class="ba-ph">Redesigned adaptive flow</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ 02 WHY REDESIGN -->
+    <section class="cs-section reveal" id="s02">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Why Redesign</h2>
+
+      <p class="body">Before diving into the redesign, it's important to understand why the old system could no longer support Stripe's growth.</p>
+      <p class="body">
+        <span class="hy">Designed for a simple linear intake form</span>, the original onboarding lacked the progressive disclosure and adaptive branching needed for Stripe's increasingly complex product — requiring all users to answer the same questions regardless of their business type.
+      </p>
+      <p class="body">From the old experience, three systemic problems emerged.</p>
+
+      <div class="prob-grid">
+        <div class="prob-card">
+          <div class="prob-icon">
+            <svg viewBox="0 0 36 36">
+              <rect x="4" y="6" width="14" height="24" rx="2"/>
+              <polyline points="4 12 18 12"/>
+              <polyline points="4 18 18 18"/>
+              <polyline points="4 24 18 24"/>
+              <polyline points="22 18 32 18"/>
+              <polyline points="27 13 32 18 27 23"/>
+            </svg>
+          </div>
+          <div class="prob-label">Problem 1</div>
+          <div class="prob-title">One-size-fits-all questions confused new users</div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon">
+            <svg viewBox="0 0 36 36">
+              <circle cx="13" cy="17" r="7"/>
+              <circle cx="23" cy="19" r="7"/>
+              <path d="M13 10 Q18 4 23 12"/>
+            </svg>
+          </div>
+          <div class="prob-label">Problem 2</div>
+          <div class="prob-title">No contextual branching for different business types</div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon">
+            <svg viewBox="0 0 36 36">
+              <rect x="5" y="5" width="12" height="12" rx="2"/>
+              <circle cx="27" cy="11" r="6"/>
+              <polygon points="11,22 5,32 17,32"/>
+            </svg>
+          </div>
+          <div class="prob-label">Problem 3</div>
+          <div class="prob-title">Progress indicators broke user trust mid-flow</div>
+        </div>
+      </div>
+
+      <p class="body">How these problems appeared in the product:</p>
+      <div class="img-ph" style="aspect-ratio:16/8;margin:16px 0 28px;">Product screenshots showing friction points</div>
+
+      <p class="body">We needed a system that could <span class="hy">scale</span>.</p>
+    </section>
+
+    <!-- ════════════════════════════ 03 DESIGN STRATEGY -->
+    <section class="cs-section reveal" id="s03">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Design Strategy</h2>
+
+      <p class="body">In a fast-moving product team, design is often pulled into short-term fires.</p>
+      <p class="body">
+        Instead of letting urgency dictate the direction, I intentionally balanced immediate velocity with system-level decisions to <span class="hy">prevent future UX debt</span> and <span class="hp">support scalable growth</span>.
+      </p>
+
+      <!-- Interactive pyramid -->
+      <div class="pyramid-wrap">
+        <div class="pyramid-svg-wrap">
+          <p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Click on the different level of the pyramid to view my corresponding design strategy.</p>
+          <svg id="pyramid-svg" width="320" height="280" viewBox="0 0 320 280">
+            <!-- Layer 3 — base (Business Goals) -->
+            <g class="pyramid-layer" data-level="3" onclick="selectLevel(3)">
+              <polygon class="layer-fill" points="30,260 290,260 220,175 100,175" fill="#A89EE0"/>
+              <text x="160" y="215" text-anchor="middle" font-family="Inter" font-size="10" fill="#fff" opacity="0.7">3</text>
+              <text x="160" y="230" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Business Goals</text>
+              <text x="160" y="246" text-anchor="middle" font-family="Inter" font-size="10" fill="rgba(255,255,255,0.75)">(Aligning the Redesign with)</text>
+            </g>
+            <!-- Layer 2 — mid (Self-driving UX) -->
+            <g class="pyramid-layer" data-level="2" onclick="selectLevel(2)">
+              <polygon class="layer-fill" points="100,175 220,175 176,100 144,100" fill="#7B6FE0"/>
+              <text x="160" y="136" text-anchor="middle" font-family="Inter" font-size="10" fill="#fff" opacity="0.7">2</text>
+              <text x="160" y="151" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Self-driving UX</text>
+              <text x="160" y="166" text-anchor="middle" font-family="Inter" font-size="10" fill="rgba(255,255,255,0.75)">Beyond Requirements</text>
+            </g>
+            <!-- Layer 1 — top (Shipping Updates) -->
+            <g class="pyramid-layer" data-level="1" onclick="selectLevel(1)">
+              <polygon class="layer-fill" points="144,100 176,100 160,50" fill="#B8B0F0"/>
+              <text x="160" y="78" text-anchor="middle" font-family="Inter" font-size="10" fill="#fff" opacity="0.7">1</text>
+              <text x="160" y="92" text-anchor="middle" font-family="Inter" font-size="11" font-weight="600" fill="#fff">Shipping Updates</text>
+            </g>
+          </svg>
+        </div>
+        <div class="pyramid-detail" id="pyramid-detail">
+          <p class="pyramid-hint">Click on the different level of the pyramid to view my corresponding design strategy.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ 04 KEY DESIGN DECISIONS -->
+    <section class="cs-section reveal" id="s04">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Key Design Decisions</h2>
+
+      <h3 class="sub-h">4.1 Collapsing 7 Steps into an Adaptive 3-Stage Flow</h3>
+      <p class="body">
+        The original flow forced all users through the same 7 questions regardless of business type. Because the structure was linear and undifferentiated, users encountered irrelevant friction early — eroding trust before they'd even seen the product.
+      </p>
+      <p class="body">
+        To solve this, I restructured onboarding into 3 adaptive stages — collecting only what's needed, when it's needed.
+      </p>
+
+      <div class="ba-grid" style="margin:24px 0;">
+        <div class="ba-item">
+          <span class="ba-pill before">Before</span>
+          <div class="ba-ph">7-step linear form — IA diagram</div>
+        </div>
+        <div class="ba-item">
+          <span class="ba-pill after">After</span>
+          <div class="ba-ph">3-stage adaptive flow — IA diagram</div>
+        </div>
+      </div>
+
+      <div class="decision-cards">
+        <div class="dc">
+          <div class="dc-icon">⚖️</div>
+          <div class="dc-body">
+            <span class="dc-pill pill-tradeoff">Trade-off</span>
+            <p class="dc-text">Adaptive branching required additional backend logic and conditional state management — adding ~2 extra days of engineering per new business type variant.</p>
+          </div>
+        </div>
+        <div class="dc">
+          <div class="dc-icon">🎯</div>
+          <div class="dc-body">
+            <span class="dc-pill pill-outcome">Outcome</span>
+            <p class="dc-text">Step 3 drop-off fell from 52% to 18%. The adaptive flow became a reusable platform pattern across 3 other Stripe onboarding experiences, reducing long-term design and engineering alignment cost.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-h">4.2 Redesigning the Progress Indicator</h3>
+      <p class="body">
+        User testing revealed the original progress bar showed "3 of 7" at a point where users had already answered 5 questions — creating a perception gap that caused 34% of surveyed users to abandon, assuming it would "never end."
+      </p>
+      <p class="body">
+        I replaced the numeric counter with a named 3-stage indicator: <span class="hy">Your profile → Your business → Verify identity</span> — setting expectations clearly from step one.
+      </p>
+
+      <div class="img-ph" style="aspect-ratio:16/7;margin:20px 0;">Progress indicator before / after comparison</div>
+
+      <div class="decision-cards">
+        <div class="dc">
+          <div class="dc-icon">💡</div>
+          <div class="dc-body">
+            <span class="dc-pill pill-rationale">Rationale</span>
+            <p class="dc-text">Named stages communicate <strong>what</strong> remains, not just <strong>how many steps</strong>. This reframes effort as purposeful milestones rather than an arbitrary countdown.</p>
+          </div>
+        </div>
+        <div class="dc">
+          <div class="dc-icon">🎯</div>
+          <div class="dc-body">
+            <span class="dc-pill pill-outcome">Outcome</span>
+            <p class="dc-text">Abandonment citing "too long" dropped by 41% in the first week post-launch. Average completion time decreased by 2.4 minutes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ 05 IMPACT -->
+    <section class="cs-section reveal" id="s05">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Impact</h2>
+
+      <p class="body">The redesign shipped in week 8 to 100% of new Stripe signups. Results measured over 30 days:</p>
+
+      <div class="impact-row">
+        <div class="impact-cell">
+          <div class="impact-n">+40%</div>
+          <div class="impact-l">New user activation rate</div>
+        </div>
+        <div class="impact-cell">
+          <div class="impact-n">−52%</div>
+          <div class="impact-l">Drop-off at step 3</div>
+        </div>
+        <div class="impact-cell">
+          <div class="impact-n">−2.4m</div>
+          <div class="impact-l">Avg completion time</div>
+        </div>
+      </div>
+
+      <p class="body">
+        Beyond metrics, the redesigned flow became a <span class="hy">platform-level pattern</span> reused across 3 other product onboarding experiences — reducing future design and engineering alignment cost significantly.
+      </p>
+
+      <div class="img-ph" style="aspect-ratio:16/8;margin:20px 0;">Final shipped screens — web and mobile</div>
+    </section>
+
+    <!-- ════════════════════════════ 06 REFLECTION -->
+    <section class="cs-section reveal" id="s06">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">Reflection</h2>
+
+      <p class="body">This project taught me that the most impactful design decisions often happen before opening Figma — in the framing of the problem and the choice of strategy.</p>
+
+      <div class="rbox">
+        <p><strong>What I'd do differently:</strong> Push for quantitative baseline metrics in week 1. We had qualitative session data but no funnel analytics initially — meaning the first sprint relied partly on assumptions that were later corrected.</p>
+      </div>
+      <div class="rbox">
+        <p><strong>What I'm proud of:</strong> Advocating for the adaptive branching architecture despite early pushback on engineering effort. The trade-off was worth it — and it became the team standard.</p>
+      </div>
+      <div class="rbox">
+        <p><strong>What I learned:</strong> Designing for trust is as important as designing for efficiency. The progress indicator fix had an outsized impact for a small change — because it addressed how users <em>felt</em>, not just how they moved.</p>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ NEXT -->
+    <div class="next-wrap reveal">
+      <div>
+        <div class="next-label">Next Project</div>
+        <div class="next-title">Building a Design System from the Ground Up</div>
+      </div>
+      <a class="next-arrow" href="#">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ── TOC DATA ── */
+const SECTIONS = [
+  { id: 's01', num: '01', label: 'Background'          },
+  { id: 's02', num: '02', label: 'Why Redesign'        },
+  { id: 's03', num: '03', label: 'Design Strategy'     },
+  { id: 's04', num: '04', label: 'Key Design Decisions'},
+  { id: 's05', num: '05', label: 'Impact'              },
+  { id: 's06', num: '06', label: 'Reflection'          },
+];
+
+/* render TOC */
+const tocEl = document.getElementById('toc-items');
+SECTIONS.forEach(s => {
+  tocEl.innerHTML += `
+    <div class="toc-row" data-id="${s.id}"
+      onclick="document.getElementById('${s.id}').scrollIntoView({behavior:'smooth'})">
+      <span class="toc-active-bar"></span>
+      <span class="toc-num">${s.num}</span>
+      <span class="toc-text">${s.label}</span>
+    </div>`;
+});
+
+/* active section tracking */
+const sectionEls = SECTIONS.map(s => document.getElementById(s.id)).filter(Boolean);
+const tocRows    = document.querySelectorAll('.toc-row');
+
+const secObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocRows.forEach(r => r.classList.remove('active'));
+      const active = document.querySelector(`.toc-row[data-id="${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -65% 0px' });
+sectionEls.forEach(el => secObs.observe(el));
+
+/* scroll reveal */
+const revObs = new IntersectionObserver(entries =>
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+  }), { threshold: 0.05 }
+);
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+/* ── PYRAMID ── */
+const pyramidData = {
+  1: {
+    title: 'Level 1 — Shipping Updates',
+    text:  'Fix the most critical drop-off points quickly — reorder questions, fix the progress bar, clarify copy. Shippable in sprint 1 with minimal engineering effort.',
+  },
+  2: {
+    title: 'Level 2 — Self-driving UX',
+    text:  'Introduce adaptive branching so the flow responds to user input, surfacing only relevant questions. Reduces irrelevant steps by ~60% for most business types.',
+  },
+  3: {
+    title: 'Level 3 — Business Goals',
+    text:  'Align the redesign with Stripe\'s activation KPIs, reduce support tickets from onboarding confusion, and create a reusable IA pattern for future product expansions.',
+  },
+};
+
+let currentLevel = null;
+function selectLevel(lvl) {
+  currentLevel = lvl;
+  document.querySelectorAll('.pyramid-layer').forEach(l => l.classList.remove('selected'));
+  document.querySelector(`.pyramid-layer[data-level="${lvl}"]`).classList.add('selected');
+  const d = pyramidData[lvl];
+  document.getElementById('pyramid-detail').innerHTML = `
+    <div class="pyramid-detail-title">${d.title}</div>
+    <p class="pyramid-detail-text">${d.text}</p>`;
+}
+</script>
+</body>
+</html>
